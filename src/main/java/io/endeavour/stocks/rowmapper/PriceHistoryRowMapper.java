@@ -2,20 +2,22 @@ package io.endeavour.stocks.rowmapper;
 
 import io.endeavour.stocks.vo.StockPriceHistoryVO;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.lang.Nullable;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class PriceHistoryRowMapper implements RowMapper<StockPriceHistoryVO> {
 
-    /***
-     * This method processes 1 row coming back from the Query and populates a single VO object
-     * 1 Row -> 1 VO object mapper
+    /**
+     * This method returns processes 1 row coming back from the query and populates a single VO Object
+     * 1 Row -> 1 VO Object mapper
      * @param rs
      * @param rowNum
      * @return
      * @throws SQLException
      */
+    @Nullable
     @Override
     public StockPriceHistoryVO mapRow(ResultSet rs, int rowNum) throws SQLException {
         StockPriceHistoryVO stockPriceHistoryVO = new StockPriceHistoryVO(

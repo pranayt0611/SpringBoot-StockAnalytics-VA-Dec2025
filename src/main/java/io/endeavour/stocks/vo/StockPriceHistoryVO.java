@@ -12,12 +12,12 @@ public class StockPriceHistoryVO {
     private BigDecimal highPrice;
     private BigDecimal lowPrice;
 
+    private StockPriceHistoryVO() {
+    }
+
     public StockPriceHistoryVO(String tickerSymbol, LocalDate tradingDate) {
         this.tickerSymbol = tickerSymbol;
         this.tradingDate = tradingDate;
-    }
-
-    private StockPriceHistoryVO() {
     }
 
     public String getTickerSymbol() {
@@ -44,20 +44,20 @@ public class StockPriceHistoryVO {
         this.closePrice = closePrice;
     }
 
-    public BigDecimal getHighPrice() {
-        return highPrice;
-    }
-
-    public void setHighPrice(BigDecimal highPrice) {
-        this.highPrice = highPrice;
-    }
-
     public BigDecimal getLowPrice() {
         return lowPrice;
     }
 
     public void setLowPrice(BigDecimal lowPrice) {
         this.lowPrice = lowPrice;
+    }
+
+    public BigDecimal getHighPrice() {
+        return highPrice;
+    }
+
+    public void setHighPrice(BigDecimal highPrice) {
+        this.highPrice = highPrice;
     }
 
     @Override
@@ -76,11 +76,11 @@ public class StockPriceHistoryVO {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         StockPriceHistoryVO that = (StockPriceHistoryVO) o;
-        return Objects.equals(getTickerSymbol(), that.getTickerSymbol()) && Objects.equals(getTradingDate(), that.getTradingDate());
+        return Objects.equals(tickerSymbol, that.tickerSymbol) && Objects.equals(tradingDate, that.tradingDate);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getTickerSymbol(), getTradingDate());
+        return Objects.hash(tickerSymbol, tradingDate);
     }
 }
