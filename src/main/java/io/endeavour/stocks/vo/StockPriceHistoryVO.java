@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 public class StockPriceHistoryVO {
+
     private String tickerSymbol;
     private LocalDate tradingDate;
     private BigDecimal openPrice;
