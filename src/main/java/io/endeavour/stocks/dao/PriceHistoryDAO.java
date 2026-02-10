@@ -30,7 +30,7 @@ public class PriceHistoryDAO {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public List<StockPriceHistoryVO> getSingleStockPriceHistory(String tickerSymbol, LocalDate fromDate, LocalDate toDate){
+    public List<StockPriceHistoryVO> getSingleStockPriceHistory(String tickerSymbol, LocalDate fromDate, LocalDate toDate) {
         String query = """
                 	 select
                 	 	sph.ticker_symbol,
@@ -45,12 +45,12 @@ public class PriceHistoryDAO {
                 	 	sph.ticker_symbol = ?
                 	 	and sph.trading_date between ? and ?
                 """;
-        try{
+        try {
             //Passing input parameters into an Object array and feed that array into the query method of jdbcTemplate
-            Object[] inputParams = new Object[]{tickerSymbol,fromDate, toDate};
+            Object[] inputParams = new Object[]{tickerSymbol, fromDate, toDate};
             List<StockPriceHistoryVO> priceHistoryList = jdbcTemplate.query(query, inputParams, new PriceHistoryRowMapper());
             return priceHistoryList;
-        }catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
             throw new StockException(e.getMessage(), e);
         }
@@ -79,7 +79,7 @@ public class PriceHistoryDAO {
         mapSqlParameterSource.addValue("stocksList", tickersList);
         mapSqlParameterSource.addValue("toDate", toDate);
         mapSqlParameterSource.addValue("fromDate", fromDate);
-        try{
+        try {
             //RowMapper is a lambda function
             priceHistoryList = namedParameterJdbcTemplate.query(query, mapSqlParameterSource,
                     (rs, rowNum) -> {
@@ -94,10 +94,10 @@ public class PriceHistoryDAO {
                         return stockPriceHistoryVO;
                     });
 
-        }catch (Exception e){
+        } catch (Exception e) {
             LOGGER.error("Encountered an exception while retrieving price History for Tickers {}, fromDate {}, toDate {} , the exception root cause being {}",
                     tickersList, fromDate, toDate, e.getStackTrace());
-            throw new StockException("Error retrieving price history for ticker",e);
+            throw new StockException("Error retrieving price history for ticker", e);
         }
         return priceHistoryList;
     }

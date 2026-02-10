@@ -1,10 +1,13 @@
 package io.endeavour.stocks.controller;
 
+import io.endeavour.stocks.entity.stocks.Sector;
 import io.endeavour.stocks.entity.stocks.StockFundamentals;
+import io.endeavour.stocks.entity.stocks.StocksPriceHistory;
+import io.endeavour.stocks.request.FundamentalPriceHistoryRequestVO;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
+import io.endeavour.stocks.request.SpecificPriceHistoryRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
-import io.endeavour.stocks.vo.StockFundamentalsWithNamesVO;
-import io.endeavour.stocks.vo.StockPriceHistoryVO;
+import io.endeavour.stocks.vo.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,6 +101,58 @@ public class StocksController {
     public List<StockFundamentals> getAllStockFundamentalsJPA(){
         return marketAnalyticsService.getAllStockFundamentalsJPA();
     }
+
+    @GetMapping(value = "/getAllSectorsJPA")
+    public List<Sector> getAllSectorsJPA(){
+        return marketAnalyticsService.getAllSectorsJPA();
+    }
+
+    @GetMapping(value = "/getStockFundamentalsForSector")
+    public List<StockFundamentals> getStockFundamentalsForSector(@RequestParam(value = "sectorID") int sectorID){
+        return marketAnalyticsService.getStockFundamentalsForSector(sectorID);
+    }
+
+    @PostMapping(value = "/getSpecificStockPriceHistory")
+    public ResponseEntity<StocksPriceHistory> getSpecificStockPriceHistory(@RequestBody SpecificPriceHistoryRequestVO requestVO){
+        return ResponseEntity.of(
+                marketAnalyticsService.getSpecificStockPriceHistory(requestVO.getTickerSymbol(), requestVO.getTradingDate()));
+    }
+
+    @GetMapping(value = "/getTopStockForEachSector")
+    public List<TopStockBySectorVO> getTopStockForEachSector(){
+        return marketAnalyticsService.getTopStockForEachSector();
+    }
+
+    @GetMapping(value = "/getTop3StockForEachSector")
+    public List<SectorVO> getTop3StockForEachSector(){
+        return marketAnalyticsService.getTop3StockForEachSector();
+    }
+
+    @PostMapping(value = "/getFundamentalPriceHistory")
+    public FundamentalVO getFundamentalPriceHistory(@RequestBody FundamentalPriceHistoryRequestVO req){
+        return marketAnalyticsService.getFundamentalPriceHistory(req.getTickerSymbol(), req.getStartDate(), req.getEndDate());
+    }
+
+    @GetMapping(value = "/getTopNStocksNativeSQL/{limit}")
+    public List<StockFundamentals> getTopNStocksNativeSQL(@PathVariable(value = "limit") int num){
+        return marketAnalyticsService.getTopNStocksNativeSQL(num);
+    }
+
+    @GetMapping(value = "/getTopNStocksJPQL/{limit}")
+    public List<StockFundamentals> getTopNStocksJPQL(@PathVariable(value = "limit") int num){
+        return marketAnalyticsService.getTopNStocksJPQL(num);
+    }
+
+    @GetMapping(value = "/getTopNStocksCriteria/{limit}")
+    public List<StockFundamentals> getTopNStocksCriteria(@PathVariable(value = "limit") int num){
+        return marketAnalyticsService.getTopNStocksCriteria(num);
+    }
+
+    @GetMapping(value = "/getNonNullCurrentRatioStocks")
+    public List<StockFundamentals> getNonNullCurrentRatioStocks(){
+        return marketAnalyticsService.getNonNullCurrentRatioStocks();
+    }
+
 
     /**
      * Exception handler method that captures 2 kinds of exceptions thrown anywhere in the code

@@ -1,9 +1,8 @@
 package io.endeavour.stocks.entity.stocks;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.endeavour.stocks.vo.TopStockBySectorVO;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -12,23 +11,153 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "stock_fundamentals", schema = "endeavour")
+//This annotation gives a name identifier to the query, contains the actual SQL query and a reference to a RowMapper equivalent
+@NamedNativeQuery(name = "StockFundamentals.TopStockBySector", query = """
+	with sector_toprank as (
+		select
+			sf.ticker_symbol,
+			sl2.ticker_name,
+			sf.market_cap,
+			sf.sector_id,
+			sl.sector_name,
+			rank() over (partition by sf.sector_id order by sf.market_cap desc) as sector_top_rank
+		from
+			endeavour.stock_fundamentals sf
+			join endeavour.sector_lookup sl on sf.sector_id = sl.sector_id
+			join endeavour.stocks_lookup sl2 on sf.ticker_symbol = sl2.ticker_symbol
+	)
+	select
+		st.sector_id,
+		st.sector_name,
+		st.ticker_symbol,
+		st.ticker_name,
+		st.market_cap
+	from
+		sector_toprank st
+	where
+		st.sector_top_rank = 1
+""", resultSetMapping = "StockFundamentals.TopStockBySectorMapping")
+@NamedNativeQuery(name = "StockFundamentals.Top3StockBySector", query = """
+	with sector_toprank as (
+		select
+			sf.ticker_symbol,
+			sl2.ticker_name,
+			sf.market_cap,
+			sf.sector_id,
+			sl.sector_name,
+			rank() over (partition by sf.sector_id order by sf.market_cap desc) as sector_top_rank
+		from
+			endeavour.stock_fundamentals sf
+			join endeavour.sector_lookup sl on sf.sector_id = sl.sector_id
+			join endeavour.stocks_lookup sl2 on sf.ticker_symbol = sl2.ticker_symbol
+	)
+	select
+		st.sector_id,
+		st.sector_name,
+		st.ticker_symbol,
+		st.ticker_name,
+		st.market_cap
+	from
+		sector_toprank st
+	where
+		st.sector_top_rank < 4
+""", resultSetMapping = "StockFundamentals.TopStockBySectorMapping")
+
+//This annotation defines how to map a row from the previous SQL query to a particular VO object using its construction.
+//Horrible syntactic equivalent of a RowMapper
+@SqlResultSetMapping(name = "StockFundamentals.TopStockBySectorMapping",
+        classes = @ConstructorResult(targetClass = TopStockBySectorVO.class,
+                columns = {
+                        @ColumnResult(name = "sector_id", type = Integer.class),
+                        @ColumnResult(name = "sector_name", type = String.class),
+                        @ColumnResult(name = "ticker_symbol", type = String.class),
+                        @ColumnResult(name = "ticker_name", type = String.class),
+                        @ColumnResult(name = "market_cap", type = BigDecimal.class)
+                }))
 public class StockFundamentals implements Comparable<StockFundamentals> {
 
     @Column(name = "ticker_symbol")
     @Id //Added because ticker_symbol is the primary key for this table
     private String tickerSymbol;
 
-    @Column(name = "sector_id")
-    private int sectorID;
+    @OneToOne
+    @PrimaryKeyJoinColumn
+    @JsonIgnore
+    //n+1 problem with ORM Hibernate manifests here
+    private Stock stock;
 
-    @Column(name = "subsector_id")
-    private int subSectorID;
+    public Stock getStock() {
+        return stock;
+    }
+
+    public void setStock(Stock stock) {
+        this.stock = stock;
+    }
+
+    //    @Column(name = "sector_id")
+//    private int sectorID;
+
+    @ManyToOne
+    @JoinColumn(name = "sector_id")
+    @JsonIgnore
+    private Sector sector;
+
+    public Sector getSector() {
+        return sector;
+    }
+
+    public void setSector(Sector sector) {
+        this.sector = sector;
+    }
+
+//    @Column(name = "subsector_id")
+//    private int subSectorID;
+
+    @ManyToOne
+    @JoinColumn(name = "subsector_id")
+    @JsonIgnore
+    SubSector subSector;
+
+    public SubSector getSubSector() {
+        return subSector;
+    }
+
+    public void setSubSector(SubSector subSector) {
+        this.subSector = subSector;
+    }
 
     @Column(name = "market_cap")
     private BigDecimal marketCap;
 
     @Column(name = "current_ratio")
     private BigDecimal currentRatio;
+
+    /**
+     * Custom getter method to simulate a Join sectorName instance variable is not present,
+     * but this getter method makes Jackson library generate it on the JSON side
+     * @return
+     */
+    public String getSectorName(){
+        return this.getSector().getSectorName();
+    }
+
+    /**
+     * Custom getter method to simulate a Join SubSectorName instance variable is not present,
+     * but this getter method makes Jackson library generate it on the JSON side
+     * @return
+     */
+    public String getSubSectorName(){
+        return this.getSubSector().getSubSectorName();
+    }
+
+    /**
+     * Custom getter method to simulate a Join to get TickerName instance variable is not present,
+     * but this getter method makes Jackson library generate it on the JSON side
+     * @return
+     */
+    public String getTickerName(){
+        return this.getStock().getTickerName();
+    }
 
     public String getTickerSymbol() {
         return tickerSymbol;
@@ -38,20 +167,8 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
         this.tickerSymbol = tickerSymbol;
     }
 
-    public int getSectorID() {
-        return sectorID;
-    }
-
-    public void setSectorID(int sectorID) {
-        this.sectorID = sectorID;
-    }
-
     public int getSubSectorID() {
-        return subSectorID;
-    }
-
-    public void setSubSectorID(int subSectorID) {
-        this.subSectorID = subSectorID;
+        return this.getSubSector().getSubSectorID();
     }
 
     public BigDecimal getMarketCap() {
@@ -86,8 +203,8 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     public String toString() {
         return "StockFundamentals{" +
                 "tickerSymbol='" + tickerSymbol + '\'' +
-                ", sectorID=" + sectorID +
-                ", subSectorID=" + subSectorID +
+                ", sector=" + sector +
+                ", subSector=" + subSector +
                 ", marketCap=" + marketCap +
                 ", currentRatio=" + currentRatio +
                 '}';

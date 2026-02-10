@@ -21,12 +21,12 @@ public class StocksControllerJPA {
     SubSectorJpaService subSectorJpaService;
 
     @GetMapping("/getAllSectors")
-    public List<Sector> getAllSectors(){
+    public List<Sector> getAllSectors() {
         return sectorJpaService.getAllSectors();
     }
 
     @GetMapping("/getAllSubSectors")
-    public List<SubSector> getAllSubSectors(){
+    public List<SubSector> getAllSubSectors() {
         return subSectorJpaService.getAllSubSectors();
     }
 

@@ -1,6 +1,5 @@
 package io.endeavour.stocks.entity.stocks;
 
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
@@ -9,24 +8,34 @@ import java.util.Objects;
 @Entity
 @Table(name = "subsector_lookup", schema = "endeavour")
 public class SubSector {
+
     @Id
     @Column(name = "subsector_id")
-    private Integer subSectorId;
+//    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int subSectorID;
 
     @Column(name = "subsector_name")
     private String subSectorName;
 
     @ManyToOne
-    @JsonIgnore
     @JoinColumn(name = "sector_id")
-    private Sector sectorObj;
+    @JsonIgnore
+    Sector sector;
 
-    public Integer getSubSectorId() {
-        return subSectorId;
+    public Sector getSector() {
+        return sector;
     }
 
-    public void setSubSectorId(Integer subSectorId) {
-        this.subSectorId = subSectorId;
+    public void setSector(Sector sector) {
+        this.sector = sector;
+    }
+
+    public int getSubSectorID() {
+        return subSectorID;
+    }
+
+    public void setSubSectorID(int subSectorID) {
+        this.subSectorID = subSectorID;
     }
 
     public String getSubSectorName() {
@@ -37,32 +46,23 @@ public class SubSector {
         this.subSectorName = subSectorName;
     }
 
-    public Sector getSectorObj() {
-        return sectorObj;
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        SubSector subSector = (SubSector) o;
+        return getSubSectorID() == subSector.getSubSectorID();
     }
 
-    public void setSectorObj(Sector sectorObj) {
-        this.sectorObj = sectorObj;
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getSubSectorID());
     }
 
     @Override
     public String toString() {
         return "SubSector{" +
-                "subSectorId=" + subSectorId +
+                "subSectorID=" + subSectorID +
                 ", subSectorName='" + subSectorName + '\'' +
-                ", sectorObj=" + sectorObj +
                 '}';
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        SubSector subSector = (SubSector) o;
-        return Objects.equals(subSectorId, subSector.subSectorId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(subSectorId);
     }
 }
