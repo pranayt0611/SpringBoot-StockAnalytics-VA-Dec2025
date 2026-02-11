@@ -13,30 +13,30 @@ import java.util.Objects;
 @Table(name = "stock_fundamentals", schema = "endeavour")
 //This annotation gives a name identifier to the query, contains the actual SQL query and a reference to a RowMapper equivalent
 @NamedNativeQuery(name = "StockFundamentals.TopStockBySector", query = """
-	with sector_toprank as (
-		select
-			sf.ticker_symbol,
-			sl2.ticker_name,
-			sf.market_cap,
-			sf.sector_id,
-			sl.sector_name,
-			rank() over (partition by sf.sector_id order by sf.market_cap desc) as sector_top_rank
-		from
-			endeavour.stock_fundamentals sf
-			join endeavour.sector_lookup sl on sf.sector_id = sl.sector_id
-			join endeavour.stocks_lookup sl2 on sf.ticker_symbol = sl2.ticker_symbol
-	)
-	select
-		st.sector_id,
-		st.sector_name,
-		st.ticker_symbol,
-		st.ticker_name,
-		st.market_cap
-	from
-		sector_toprank st
-	where
-		st.sector_top_rank = 1
-""", resultSetMapping = "StockFundamentals.TopStockBySectorMapping")
+        	with sector_toprank as (
+        		select
+        			sf.ticker_symbol,
+        			sl2.ticker_name,
+        			sf.market_cap,
+        			sf.sector_id,
+        			sl.sector_name,
+        			rank() over (partition by sf.sector_id order by sf.market_cap desc) as sector_top_rank
+        		from
+        			endeavour.stock_fundamentals sf
+        			join endeavour.sector_lookup sl on sf.sector_id = sl.sector_id
+        			join endeavour.stocks_lookup sl2 on sf.ticker_symbol = sl2.ticker_symbol
+        	)
+        	select
+        		st.sector_id,
+        		st.sector_name,
+        		st.ticker_symbol,
+        		st.ticker_name,
+        		st.market_cap
+        	from
+        		sector_toprank st
+        	where
+        		st.sector_top_rank = 1
+        """, resultSetMapping = "StockFundamentals.TopStockBySectorMapping")
 @NamedNativeQuery(name = "StockFundamentals.Top3StockBySector", query = """
 	with sector_toprank as (
 		select

@@ -36,11 +36,12 @@ public class StockFundamentalsDAO {
 
     /**
      * Using JPQL through EntityManager as JPQL does not support limit functionality natively
-     * This can only be acheived in Java code
+     * This can only be achieved in Java code
+     *
      * @param num
      * @return
      */
-    public List<StockFundamentals> getTopNStocksJPQL(int num){
+    public List<StockFundamentals> getTopNStocksJPQL(int num) {
         String jpqlQuery = """
                 select
                     sf
@@ -58,10 +59,11 @@ public class StockFundamentalsDAO {
 
     /**
      * Method that uses Criteria API
+     *
      * @param num
      * @return
      */
-    public List<StockFundamentals> getTopNStocksCriteriaAPI(int num){
+    public List<StockFundamentals> getTopNStocksCriteriaAPI(int num) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<StockFundamentals> criteriaQuery = cb.createQuery(StockFundamentals.class);
         Root<StockFundamentals> root = criteriaQuery.from(StockFundamentals.class);
@@ -74,7 +76,7 @@ public class StockFundamentalsDAO {
         return resultList;
     }
 
-    public List<StockFundamentalsWithNamesVO> getAllStockFundamentalsWithNames(){
+    public List<StockFundamentalsWithNamesVO> getAllStockFundamentalsWithNames() {
 
         List<StockFundamentalsWithNamesVO> stockFndNamesList = new ArrayList<>();
 
@@ -94,7 +96,7 @@ public class StockFundamentalsDAO {
                 """;
         LOGGER.info("Query being executed for StockFundamentals is {} ", query);
 
-        try{
+        try {
             stockFndNamesList = namedParameterJdbcTemplate.query(query, (rs, rowNum) -> { //Lambda function for RowMapper
                 StockFundamentalsWithNamesVO stockFundamentalsWithNamesVO = new StockFundamentalsWithNamesVO(
                         rs.getString("ticker_symbol")
