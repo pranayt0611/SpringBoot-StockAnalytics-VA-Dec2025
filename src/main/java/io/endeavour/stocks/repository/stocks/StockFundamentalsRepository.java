@@ -65,4 +65,8 @@ public interface StockFundamentalsRepository extends JpaRepository<StockFundamen
                order by sf.currentRatio desc"""
     )
     List<StockFundamentals> getNonNullCurrentRatioStocks();
+
+    @EntityGraph(attributePaths = {"stock", "sector", "subSector"})
+    @Query("select sf from StockFundamentals sf")
+    List<StockFundamentals> findAllWithJoins();
 }

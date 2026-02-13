@@ -12,6 +12,8 @@ import io.endeavour.stocks.validation.PriceHistoryValidator;
 import io.endeavour.stocks.validation.SpecificPriceHistoryValidator;
 import io.endeavour.stocks.validation.TopPerformingStocksValidator;
 import io.endeavour.stocks.vo.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +31,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping(value = "/stocks")
+@Tag(name = "Eureka Stocks API", description = "API that gives interesting insights into US Market ")
 public class StocksController {
 
     //Define a LOGGER instance by passing your current class name
@@ -197,12 +200,25 @@ public class StocksController {
     }
 
     @PostMapping(value = "/getTopNPerformingStocks")
+    @Operation(method = "getTopPerfromingStocks", description = "Returns the top N Best performing stocks in the entire cumulative return for the given time period")
     public List<StockFundamentals> getTopNPerformingStocks(@RequestBody @Valid TopPerformingStocksRequestVO topPerformingStocksRequestVO){
         return marketAnalyticsService.getTopNPerformingStocks(
                 topPerformingStocksRequestVO.getFromDate(),
                 topPerformingStocksRequestVO.getToDate(),
                 topPerformingStocksRequestVO.getLimit()
         );
+
+    }
+    @GetMapping(value = "/getTop5CumulativeReturnForEachSubSector")
+    public List<SubSectorTopStocksVO> getTop5CumulativeReturnForEachSubSector(
+            @RequestParam(value = "fromDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate fromDate,
+            @RequestParam(value = "toDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate
+    ) {
+        if (fromDate.isAfter(toDate)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "fromDate cannot be greater than toDate");
+        }
+
+        return marketAnalyticsService.getTop5StocksByCumulativeReturnForEachSubSector(fromDate, toDate);
     }
 
     /**

@@ -239,4 +239,68 @@ public class MarketAnalyticsService {
 
         return finalOutputList;
     }
+    public List<SubSectorTopStocksVO> getTop5StocksByCumulativeReturnForEachSubSector(LocalDate fromDate, LocalDate toDate) {
+
+        List<StockFundamentals> all = stockFundamentalsRepository.findAllWithJoins();
+
+        List<String> tickers = all.stream()
+                .map(StockFundamentals::getTickerSymbol)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+        CumulativeReturnRequestVO req = new CumulativeReturnRequestVO();
+        req.setTickers(tickers);
+
+        List<CumulativeReturnResponseVO> resp =
+                stockCalculationsClient.getCumulativeReturn(fromDate, toDate, req);
+
+        Map<String, BigDecimal> returnMap = resp.stream()
+                .filter(r -> r.getTickerSymbol() != null && r.getCumulativeReturn() != null)
+                .collect(Collectors.toMap(
+                        CumulativeReturnResponseVO::getTickerSymbol,
+                        CumulativeReturnResponseVO::getCumulativeReturn,
+                        (a, b) -> a
+                ));
+
+        all.forEach(sf -> sf.setCumulativeReturn(returnMap.get(sf.getTickerSymbol())));
+
+        Map<Integer, List<StockFundamentals>> bySubSector = all.stream()
+                .filter(sf -> sf.getSubSector() != null)
+                .filter(sf -> sf.getCumulativeReturn() != null)
+                .collect(Collectors.groupingBy(StockFundamentals::getSubSectorID));
+
+        List<SubSectorTopStocksVO> output = new ArrayList<>();
+
+        bySubSector.forEach((subSectorId, list) -> {
+
+            List<StockFundamentals> top5 = list.stream()
+                    .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
+                    .limit(5)
+                    .toList();
+
+            StockFundamentals first = top5.get(0);
+
+            SubSectorTopStocksVO groupVO = new SubSectorTopStocksVO();
+            groupVO.setSubSectorID(subSectorId);
+            groupVO.setSubSectorName(first.getSubSectorName());
+            groupVO.setSectorName(first.getSectorName());
+
+            List<TopStockReturnVO> topStocks = top5.stream().map(sf -> {
+                TopStockReturnVO s = new TopStockReturnVO();
+                s.setTickerSymbol(sf.getTickerSymbol());
+                s.setTickerName(sf.getTickerName());
+                s.setCumulativeReturn(sf.getCumulativeReturn());
+                return s;
+            }).toList();
+
+            groupVO.setTopStocks(topStocks);
+            output.add(groupVO);
+        });
+
+        output.sort(Comparator.comparing(SubSectorTopStocksVO::getSubSectorName, Comparator.nullsLast(String::compareTo)));
+        return output;
+    }
+
+
 }
