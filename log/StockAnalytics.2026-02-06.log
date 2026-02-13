@@ -187,9 +187,9 @@ from
 	join endeavour.subsector_lookup sl3 on sf.subsector_id = sl3.subsector_id
  
 2026-02-06 09:32:24.308 [http-nio-9000-exec-2] INFO  i.e.stocks.dao.StockFundamentalsDAO - Returning a List of size 2349  retrieved from the database
-2026-02-06 09:32:24.310 [http-nio-9000-exec-2] INFO  i.e.s.controller.StocksController - Retrieved 2349 Stock Fundamentals records from the database
-2026-02-06 09:32:42.233 [http-nio-9000-exec-4] INFO  i.e.s.controller.StocksController - Input List of tickers : [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate: 2024-06-17
-2026-02-06 09:32:46.054 [http-nio-9000-exec-5] INFO  i.e.s.controller.StocksController - Retrieved 196 stock Price History records for ticker AAPL in the date range 2024-01-01 2024-10-10
+2026-02-06 09:32:24.310 [http-nio-9000-exec-2] INFO  i.e.s.controller.stocksController - Retrieved 2349 Stock Fundamentals records from the database
+2026-02-06 09:32:42.233 [http-nio-9000-exec-4] INFO  i.e.s.controller.stocksController - Input List of tickers : [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate: 2024-06-17
+2026-02-06 09:32:46.054 [http-nio-9000-exec-5] INFO  i.e.s.controller.stocksController - Retrieved 196 stock Price History records for ticker AAPL in the date range 2024-01-01 2024-10-10
 2026-02-06 09:32:49.034 [http-nio-9000-exec-6] WARN  o.s.w.s.m.s.DefaultHandlerExceptionResolver - Resolved [org.springframework.web.bind.MissingServletRequestParameterException: Required request parameter 'fromDate' for method parameter type LocalDate is not present]
 2026-02-06 10:01:31.428 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-02-06 10:01:31.431 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...

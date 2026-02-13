@@ -33,7 +33,7 @@
 2026-01-31 11:34:10.110 [http-nio-9000-exec-1] INFO  o.a.c.c.C.[.[.[/stockanalytics] - Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-01-31 11:34:10.111 [http-nio-9000-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
 2026-01-31 11:34:10.112 [http-nio-9000-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
-2026-01-31 11:34:10.174 [http-nio-9000-exec-1] INFO  i.e.s.controller.StocksController - Input List of Tickers : [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate: 2024-06-17
+2026-01-31 11:34:10.174 [http-nio-9000-exec-1] INFO  i.e.s.controller.stocksController - Input List of Tickers : [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate: 2024-06-17
 2026-01-31 11:52:12.211 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-01-31 11:52:12.214 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
 2026-01-31 11:52:12.216 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
@@ -72,7 +72,7 @@
 2026-01-31 12:01:24.695 [http-nio-9000-exec-2] INFO  o.a.c.c.C.[.[.[/stockanalytics] - Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-01-31 12:01:24.695 [http-nio-9000-exec-2] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
 2026-01-31 12:01:24.695 [http-nio-9000-exec-2] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
-2026-01-31 12:01:24.753 [http-nio-9000-exec-2] INFO  i.e.s.controller.StocksController - Input List of Tickers : [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate: 2024-06-17
+2026-01-31 12:01:24.753 [http-nio-9000-exec-2] INFO  i.e.s.controller.stocksController - Input List of Tickers : [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate: 2024-06-17
 2026-01-31 12:13:15.239 [http-nio-9000-exec-4] WARN  o.s.w.s.m.s.DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
 2026-01-31 12:39:06.588 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-01-31 12:39:06.592 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
@@ -147,7 +147,7 @@
 2026-01-31 13:07:41.332 [http-nio-9000-exec-1] INFO  o.a.c.c.C.[.[.[/stockanalytics] - Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-01-31 13:07:41.333 [http-nio-9000-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
 2026-01-31 13:07:41.334 [http-nio-9000-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
-2026-01-31 13:07:41.392 [http-nio-9000-exec-1] INFO  i.e.s.controller.StocksController - Input List of tickers: [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate : 2024-06-17
+2026-01-31 13:07:41.392 [http-nio-9000-exec-1] INFO  i.e.s.controller.stocksController - Input List of tickers: [AAPL, AMD, NVDA], fromDate : 2024-05-18, toDate : 2024-06-17
 2026-01-31 13:19:59.243 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-01-31 13:19:59.247 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
 2026-01-31 13:19:59.248 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
@@ -291,7 +291,7 @@ from
 	join endeavour.subsector_lookup sl3 on sf.subsector_id = sl3.subsector_id
  
 2026-01-31 14:49:29.787 [http-nio-9000-exec-6] INFO  i.e.stocks.dao.StockFundamentalsDAO - Returning a List of size 2349  retrieved from the database
-2026-01-31 14:49:29.790 [http-nio-9000-exec-6] INFO  i.e.s.controller.StocksController - Retrieved 2349 Stock Fundamentals records from the database
+2026-01-31 14:49:29.790 [http-nio-9000-exec-6] INFO  i.e.s.controller.stocksController - Retrieved 2349 Stock Fundamentals records from the database
 2026-01-31 14:51:33.990 [http-nio-9000-exec-6] INFO  i.e.stocks.dao.StockFundamentalsDAO - Query being executed for StockFundamentals is select
 	sf.ticker_symbol,
 	sl.ticker_name,
@@ -306,7 +306,7 @@ from
 	join endeavour.subsector_lookup sl3 on sf.subsector_id = sl3.subsector_id
  
 2026-01-31 14:51:34.055 [http-nio-9000-exec-6] INFO  i.e.stocks.dao.StockFundamentalsDAO - Returning a List of size 2349  retrieved from the database
-2026-01-31 14:51:34.058 [http-nio-9000-exec-6] INFO  i.e.s.controller.StocksController - Retrieved 2349 Stock Fundamentals records from the database
+2026-01-31 14:51:34.058 [http-nio-9000-exec-6] INFO  i.e.s.controller.stocksController - Retrieved 2349 Stock Fundamentals records from the database
 2026-01-31 14:53:14.213 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-01-31 14:53:14.216 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
 2026-01-31 14:53:14.217 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
@@ -359,7 +359,7 @@ from
 	join endeavour.subsector_lookup sl3 on sf.subsector_id = sl3.subsector_id
  
 2026-01-31 14:53:26.810 [http-nio-9000-exec-1] INFO  i.e.stocks.dao.StockFundamentalsDAO - Returning a List of size 2349  retrieved from the database
-2026-01-31 14:53:26.813 [http-nio-9000-exec-1] INFO  i.e.s.controller.StocksController - Retrieved 2349 Stock Fundamentals records from the database
+2026-01-31 14:53:26.813 [http-nio-9000-exec-1] INFO  i.e.s.controller.stocksController - Retrieved 2349 Stock Fundamentals records from the database
 2026-01-31 14:59:07.341 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-01-31 14:59:07.343 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
 2026-01-31 14:59:07.344 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.

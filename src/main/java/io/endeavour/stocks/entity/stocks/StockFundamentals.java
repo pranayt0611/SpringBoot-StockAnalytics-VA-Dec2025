@@ -214,4 +214,15 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     public int compareTo(StockFundamentals o) {
         return this.getTickerSymbol().compareTo(o.getTickerSymbol());
     }
+
+    @Transient
+    private BigDecimal cumulativeReturn;
+
+    public BigDecimal getCumulativeReturn() {
+        return cumulativeReturn;
+    }
+
+    public void setCumulativeReturn(BigDecimal cumulativeReturn) {
+        this.cumulativeReturn = cumulativeReturn;
+    }
 }
