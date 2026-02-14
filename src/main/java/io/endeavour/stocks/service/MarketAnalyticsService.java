@@ -1,5 +1,6 @@
 package io.endeavour.stocks.service;
 
+import io.endeavour.stocks.StockException;
 import io.endeavour.stocks.dao.PriceHistoryDAO;
 import io.endeavour.stocks.dao.StockFundamentalsDAO;
 import io.endeavour.stocks.entity.stocks.Sector;
@@ -28,13 +29,12 @@ public class MarketAnalyticsService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MarketAnalyticsService.class);
 
-    //    @Autowired //Autowire by name
-    PriceHistoryDAO priceHistoryDAO;
-    StockFundamentalsDAO stockFundamentalsDAO;
-    StockFundamentalsRepository stockFundamentalsRepository;
-    SectorRepository sectorRepository;
-    StocksPriceHistoryRepository stocksPriceHistoryRepository;
-    StockCalculationsClient stockCalculationsClient;
+    private final PriceHistoryDAO priceHistoryDAO;
+    private final StockFundamentalsDAO stockFundamentalsDAO;
+    private final StockFundamentalsRepository stockFundamentalsRepository;
+    private final SectorRepository sectorRepository;
+    private final StocksPriceHistoryRepository stocksPriceHistoryRepository;
+    private final StockCalculationsClient stockCalculationsClient;
 
     @Autowired //Constructor autowiring
     public MarketAnalyticsService(PriceHistoryDAO priceHistoryDAO,
@@ -45,45 +45,52 @@ public class MarketAnalyticsService {
                                   StockCalculationsClient stockCalculationsClient) {
         this.priceHistoryDAO = priceHistoryDAO;
         this.stockFundamentalsDAO = stockFundamentalsDAO;
-        this.stockFundamentalsRepository=stockFundamentalsRepository;
-        this.sectorRepository=sectorRepository;
-        this.stocksPriceHistoryRepository=stocksPriceHistoryRepository;
+        this.stockFundamentalsRepository = stockFundamentalsRepository;
+        this.sectorRepository = sectorRepository;
+        this.stocksPriceHistoryRepository = stocksPriceHistoryRepository;
         this.stockCalculationsClient = stockCalculationsClient;
     }
 
-    public List<StockPriceHistoryVO> getSinglePriceHistory(String tickerSymbol, LocalDate fromDate, LocalDate toDate, Optional<String> sortColumn, Optional<String> sortOrder){
+    public List<StockPriceHistoryVO> getSinglePriceHistory(String tickerSymbol,
+                                                           LocalDate fromDate,
+                                                           LocalDate toDate,
+                                                           Optional<String> sortColumn,
+                                                           Optional<String> sortOrder) {
 
         String sortColumnString = sortColumn.orElse("TRADINGDATE");
         String sortOrderString = sortOrder.orElse("ASC");
 
-        Comparator sortComparator = switch(sortColumnString.toUpperCase()) {
-            case ("TRADINGDATE") -> Comparator.comparing(StockPriceHistoryVO::getTradingDate);
-            case ("OPENPRICE") -> Comparator.comparing(StockPriceHistoryVO::getOpenPrice);
-            case ("CLOSEPRICE") -> Comparator.comparing(StockPriceHistoryVO::getClosePrice);
-            case ("HIGHPRICE") -> Comparator.comparing(StockPriceHistoryVO::getHighPrice);
-            case ("LOWPRICE") -> Comparator.comparing(StockPriceHistoryVO::getLowPrice);
-            case ("TICKERSYMBOL") -> Comparator.comparing(StockPriceHistoryVO::getTickerSymbol);
-            default -> throw new IllegalStateException("Unexpected Column value entered " + sortColumnString.toUpperCase());
+        Comparator<StockPriceHistoryVO> sortComparator = switch (sortColumnString.toUpperCase()) {
+            case "TRADINGDATE" -> Comparator.comparing(StockPriceHistoryVO::getTradingDate);
+            case "OPENPRICE" -> Comparator.comparing(StockPriceHistoryVO::getOpenPrice);
+            case "CLOSEPRICE" -> Comparator.comparing(StockPriceHistoryVO::getClosePrice);
+            case "HIGHPRICE" -> Comparator.comparing(StockPriceHistoryVO::getHighPrice);
+            case "LOWPRICE" -> Comparator.comparing(StockPriceHistoryVO::getLowPrice);
+            case "TICKERSYMBOL" -> Comparator.comparing(StockPriceHistoryVO::getTickerSymbol);
+            default -> throw new IllegalStateException(
+                    "Unexpected Column value entered " + sortColumnString.toUpperCase()
+            );
         };
 
         //If sortOrder is desc, reverse the comparator
-        if(sortOrderString.equalsIgnoreCase("DESC")){
+        if (sortOrderString.equalsIgnoreCase("DESC")) {
             sortComparator = sortComparator.reversed();
         }
 
-        List<StockPriceHistoryVO> priceHistoryList = priceHistoryDAO.getSingleStockPriceHistory(tickerSymbol, fromDate, toDate);
+        // Null-safe: DAO might return null
+        List<StockPriceHistoryVO> priceHistoryList = Optional
+                .ofNullable(priceHistoryDAO.getSingleStockPriceHistory(tickerSymbol, fromDate, toDate))
+                .orElseGet(ArrayList::new);
 
         priceHistoryList.sort(sortComparator);
-
         return priceHistoryList;
     }
-
 
     public List<StockPriceHistoryVO> getMultiplePriceHistory(List<String> tickersList, LocalDate fromDate, LocalDate toDate) {
         return priceHistoryDAO.getMultiplePriceHistory(tickersList, fromDate, toDate);
     }
 
-    public List<StockFundamentalsWithNamesVO> getAllStockFundamentalsWithNames(){
+    public List<StockFundamentalsWithNamesVO> getAllStockFundamentalsWithNames() {
         return stockFundamentalsDAO.getAllStockFundamentalsWithNames()
                 .stream()
                 .sorted(Comparator.comparing(StockFundamentalsWithNamesVO::getTickerName))
@@ -124,18 +131,15 @@ public class MarketAnalyticsService {
 
         List<SectorVO> finalOutputList = new ArrayList<>();
 
-        //Grouping the earliest list by Sector Name
         Map<String, List<TopStockBySectorVO>> stocksListBySectorNameMap = topStocksForEachSectorList.stream()
                 .collect(Collectors.groupingBy(TopStockBySectorVO::getSectorName));
 
-        //Each entry in the map represents a Sector, so each iteration should result in a SectorVO object
         stocksListBySectorNameMap.forEach((sectorName, stocksList) -> {
             SectorVO sectorVO = new SectorVO();
             sectorVO.setSectorName(sectorName);
 
             List<StockVO> topStocksList = new ArrayList<>();
-            //Each entry in the list represents a Top Stock, so each iteration should result in a StockVO object and
-            //each of them go into the TopStocksList in SectorVO object
+
             stocksList.forEach(eachStock -> {
                 sectorVO.setSectorID(eachStock.getSectorID());
 
@@ -145,24 +149,22 @@ public class MarketAnalyticsService {
                 stockVO.setMarketCap(eachStock.getMarketCap());
                 topStocksList.add(stockVO);
             });
+
             sectorVO.setTopStocks(topStocksList);
             finalOutputList.add(sectorVO);
-
         });
+
         finalOutputList.sort(Comparator.comparing(SectorVO::getSectorName));
         return finalOutputList;
     }
 
     public FundamentalVO getFundamentalPriceHistory(String tickerSymbol, LocalDate startDate, LocalDate endDate) {
-        List<FundamentalsPriceHistoryVO> fundamentalPriceHistoryList = stocksPriceHistoryRepository.getFundamentalPriceHistory(startDate, endDate, tickerSymbol);
-        //Final object to be returned that represents a Stock and its basic Fundamental Details
-        FundamentalVO fundamentalVO = new FundamentalVO();
+        List<FundamentalsPriceHistoryVO> fundamentalPriceHistoryList =
+                stocksPriceHistoryRepository.getFundamentalPriceHistory(startDate, endDate, tickerSymbol);
 
-        //List that contains the tradingHistory for the given stock
+        FundamentalVO fundamentalVO = new FundamentalVO();
         List<TradingHistoryVO> tradingHistoryVOList = new ArrayList<>();
 
-        //For each iteration of original list, set Fundamental records into the main Fundamentals object and construct
-        // a TradingHistoryVO object and add it to its list
         fundamentalPriceHistoryList.forEach(eachPriceHistoryRecord -> {
 
             fundamentalVO.setTickerSymbol(eachPriceHistoryRecord.getTickerSymbol());
@@ -170,20 +172,22 @@ public class MarketAnalyticsService {
             fundamentalVO.setMarketCap(eachPriceHistoryRecord.getMarketCap());
             fundamentalVO.setCurrentRatio(eachPriceHistoryRecord.getCurrentRatio());
 
-            //Each iteration of this list is a trading History record, so create the corresponding object for it
             TradingHistoryVO tradingHistoryVO = new TradingHistoryVO();
             tradingHistoryVO.setTradingDate(eachPriceHistoryRecord.getTradingDate());
             tradingHistoryVO.setOpenPrice(eachPriceHistoryRecord.getOpenPrice());
             tradingHistoryVO.setClosePrice(eachPriceHistoryRecord.getClosePrice());
             tradingHistoryVO.setHighPrice(eachPriceHistoryRecord.getHighPrice());
             tradingHistoryVO.setLowPrice(eachPriceHistoryRecord.getLowPrice());
+
             tradingHistoryVOList.add(tradingHistoryVO);
         });
-        //Add the tradingHistory list to the main Fundamentals object
+
         fundamentalVO.setTradingHistory(tradingHistoryVOList);
 
-        //Order priceHistory data for that stock by Trading Date desc
-        fundamentalVO.getTradingHistory().sort(Comparator.comparing(TradingHistoryVO::getTradingDate).reversed());
+        // Order priceHistory data for that stock by Trading Date desc
+        fundamentalVO.getTradingHistory()
+                .sort(Comparator.comparing(TradingHistoryVO::getTradingDate).reversed());
+
         return fundamentalVO;
     }
 
@@ -203,11 +207,66 @@ public class MarketAnalyticsService {
         return stockFundamentalsRepository.getNonNullCurrentRatioStocks();
     }
 
-    public List<StockFundamentals> getTopNPerformingStocks(LocalDate fromDate, LocalDate toDate, int num){
+    public List<StockFundamentals> getTopNPerformingStocks(LocalDate fromDate, LocalDate toDate, int num) {
+        List<StockFundamentals> allStocksList = getAllStocksWithCumulativeReturn(fromDate, toDate);
+
+        return allStocksList.stream()
+                .filter(stockFundamentals -> stockFundamentals.getCumulativeReturn() != null)
+                .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
+                .limit(num)
+                .toList();
+    }
+
+    public List<SubSectorVO> getTopPerformingStocksEachSubSector(int num, LocalDate fromDate, LocalDate toDate) {
+        List<StockFundamentals> allStocksWithCumulativeReturnList = getAllStocksWithCumulativeReturn(fromDate, toDate);
+
+        Map<String, List<StockFundamentals>> stocksListBySubSectorNameMap = allStocksWithCumulativeReturnList.stream()
+                .collect(Collectors.groupingBy(StockFundamentals::getSubSectorName));
+
+        List<SubSectorVO> finalOutputList = new ArrayList<>();
+
+        stocksListBySubSectorNameMap.forEach((subSectorName, stocksList) -> {
+
+            List<StockFundamentals> topStocksList = stocksList.stream()
+                    .filter(stockFundamentals -> stockFundamentals.getCumulativeReturn() != null)
+                    .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
+                    .limit(num)
+                    .toList();
+
+            SubSectorVO subSectorVO = new SubSectorVO();
+            subSectorVO.setSubSectorName(subSectorName);
+
+            List<StockVO> topStocks = new ArrayList<>();
+
+            topStocksList.forEach(topStock -> {
+                subSectorVO.setSubSectorID(topStock.getSubSectorID());
+                subSectorVO.setSectorName(topStock.getSectorName());
+
+                StockVO stockVO = new StockVO();
+                stockVO.setTickerName(topStock.getTickerName());
+                stockVO.setTickerSymbol(topStock.getTickerSymbol());
+                stockVO.setCumulativeReturn(topStock.getCumulativeReturn());
+                stockVO.setMarketCap(topStock.getMarketCap());
+                topStocks.add(stockVO);
+            });
+
+            subSectorVO.setTopStocks(topStocks);
+            finalOutputList.add(subSectorVO);
+        });
+
+        finalOutputList.sort(Comparator.comparing(SubSectorVO::getSubSectorName));
+        return finalOutputList;
+    }
+
+    /**
+     * Method that returns List of all Stock Fundamental entities along with their cumulative returns
+     * for the requested time Period
+     */
+    private List<StockFundamentals> getAllStocksWithCumulativeReturn(LocalDate fromDate, LocalDate toDate) {
         List<StockFundamentals> allStocksList = stockFundamentalsRepository.findAll();
 
         List<String> allTickerSymbolsList = allStocksList.stream()
-                .map(stockFundamentals -> stockFundamentals.getTickerSymbol())
+                .map(StockFundamentals::getTickerSymbol)
                 .toList();
 
         LOGGER.info("Sent {} of stocks to the Cumulative Return endpoint of the Calculations API", allTickerSymbolsList.size());
@@ -215,92 +274,26 @@ public class MarketAnalyticsService {
         CumulativeReturnRequestVO requestVO = new CumulativeReturnRequestVO();
         requestVO.setTickers(allTickerSymbolsList);
 
-        List<CumulativeReturnResponseVO> cumulativeReturnList = stockCalculationsClient.getCumulativeReturn(fromDate, toDate, requestVO);
+        List<CumulativeReturnResponseVO> cumulativeReturnList =
+                stockCalculationsClient.getCumulativeReturn(fromDate, toDate, requestVO);
 
-        //Convert above one-one list to a Map
+        if (cumulativeReturnList == null || cumulativeReturnList.isEmpty()) {
+            throw new StockException("Calculation API is down");
+        }
+
         Map<String, BigDecimal> cumulativeReturnByTickerMap = cumulativeReturnList.stream()
+                .filter(vo -> vo.getCumulativeReturn() != null)
                 .collect(Collectors.toMap(
                         CumulativeReturnResponseVO::getTickerSymbol,
                         CumulativeReturnResponseVO::getCumulativeReturn
                 ));
 
-        LOGGER.info("Received cumulative Return response for {} stocks from the Calculations API ", cumulativeReturnList.size());
+        LOGGER.info("Received cumulative Return response for {} stocks from the Calculations API", cumulativeReturnList.size());
 
-        //For each entry in the AllStocksList, set cumulativeReturn into the Entity object by getting cumulative Return value from the earlier map
-        allStocksList.forEach(eachStock -> {
-            eachStock.setCumulativeReturn(cumulativeReturnByTickerMap.get(eachStock.getTickerSymbol()));
-        });
+        allStocksList.forEach(eachStock ->
+                eachStock.setCumulativeReturn(cumulativeReturnByTickerMap.get(eachStock.getTickerSymbol()))
+        );
 
-        List<StockFundamentals> finalOutputList = allStocksList.stream()
-                .filter(stockFundamentals -> stockFundamentals.getCumulativeReturn() != null)
-                .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
-                .limit(num)
-                .toList();
-
-        return finalOutputList;
+        return allStocksList;
     }
-    public List<SubSectorTopStocksVO> getTop5StocksByCumulativeReturnForEachSubSector(LocalDate fromDate, LocalDate toDate) {
-
-        List<StockFundamentals> all = stockFundamentalsRepository.findAllWithJoins();
-
-        List<String> tickers = all.stream()
-                .map(StockFundamentals::getTickerSymbol)
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
-
-        CumulativeReturnRequestVO req = new CumulativeReturnRequestVO();
-        req.setTickers(tickers);
-
-        List<CumulativeReturnResponseVO> resp =
-                stockCalculationsClient.getCumulativeReturn(fromDate, toDate, req);
-
-        Map<String, BigDecimal> returnMap = resp.stream()
-                .filter(r -> r.getTickerSymbol() != null && r.getCumulativeReturn() != null)
-                .collect(Collectors.toMap(
-                        CumulativeReturnResponseVO::getTickerSymbol,
-                        CumulativeReturnResponseVO::getCumulativeReturn,
-                        (a, b) -> a
-                ));
-
-        all.forEach(sf -> sf.setCumulativeReturn(returnMap.get(sf.getTickerSymbol())));
-
-        Map<Integer, List<StockFundamentals>> bySubSector = all.stream()
-                .filter(sf -> sf.getSubSector() != null)
-                .filter(sf -> sf.getCumulativeReturn() != null)
-                .collect(Collectors.groupingBy(StockFundamentals::getSubSectorID));
-
-        List<SubSectorTopStocksVO> output = new ArrayList<>();
-
-        bySubSector.forEach((subSectorId, list) -> {
-
-            List<StockFundamentals> top5 = list.stream()
-                    .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
-                    .limit(5)
-                    .toList();
-
-            StockFundamentals first = top5.get(0);
-
-            SubSectorTopStocksVO groupVO = new SubSectorTopStocksVO();
-            groupVO.setSubSectorID(subSectorId);
-            groupVO.setSubSectorName(first.getSubSectorName());
-            groupVO.setSectorName(first.getSectorName());
-
-            List<TopStockReturnVO> topStocks = top5.stream().map(sf -> {
-                TopStockReturnVO s = new TopStockReturnVO();
-                s.setTickerSymbol(sf.getTickerSymbol());
-                s.setTickerName(sf.getTickerName());
-                s.setCumulativeReturn(sf.getCumulativeReturn());
-                return s;
-            }).toList();
-
-            groupVO.setTopStocks(topStocks);
-            output.add(groupVO);
-        });
-
-        output.sort(Comparator.comparing(SubSectorTopStocksVO::getSubSectorName, Comparator.nullsLast(String::compareTo)));
-        return output;
-    }
-
-
 }

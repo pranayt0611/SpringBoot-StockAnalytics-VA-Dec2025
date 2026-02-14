@@ -210,7 +210,7 @@ public class StocksController {
 
     }
     @GetMapping(value = "/getTop5CumulativeReturnForEachSubSector")
-    public List<SubSectorTopStocksVO> getTop5CumulativeReturnForEachSubSector(
+    public List<SubSectorVO> getTop5CumulativeReturnForEachSubSector(
             @RequestParam(value = "fromDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate fromDate,
             @RequestParam(value = "toDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate
     ) {
@@ -218,7 +218,7 @@ public class StocksController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "fromDate cannot be greater than toDate");
         }
 
-        return marketAnalyticsService.getTop5StocksByCumulativeReturnForEachSubSector(fromDate, toDate);
+        return marketAnalyticsService.getTopPerformingStocksEachSubSector(5, fromDate, toDate);
     }
 
     /**

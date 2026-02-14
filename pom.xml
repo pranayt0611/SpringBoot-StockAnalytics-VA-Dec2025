@@ -58,6 +58,7 @@
             <scope>runtime</scope>
         </dependency>
 
+<!--        this block of code required for testing-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

@@ -177,6 +177,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
      * @return
      */
     @Schema(name = "Ticker Name", description = "Name of the company", example = "Advanced Micro Devices Inc.")
+
     public String getTickerName(){
         return this.getStock().getTickerName();
     }

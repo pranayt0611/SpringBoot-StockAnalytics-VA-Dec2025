@@ -8,6 +8,7 @@ public class StockVO {
     private String tickerSymbol;
     private String tickerName;
     private BigDecimal marketCap;
+    private BigDecimal cumulativeReturn;
 
     public String getTickerSymbol() {
         return tickerSymbol;
@@ -33,6 +34,14 @@ public class StockVO {
         this.marketCap = marketCap;
     }
 
+    public BigDecimal getCumulativeReturn() {
+        return cumulativeReturn;
+    }
+
+    public void setCumulativeReturn(BigDecimal cumulativeReturn) {
+        this.cumulativeReturn = cumulativeReturn;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -51,6 +60,7 @@ public class StockVO {
                 "tickerSymbol='" + tickerSymbol + '\'' +
                 ", tickerName='" + tickerName + '\'' +
                 ", marketCap=" + marketCap +
+                ", cumulativeReturn=" + cumulativeReturn +
                 '}';
     }
 }
