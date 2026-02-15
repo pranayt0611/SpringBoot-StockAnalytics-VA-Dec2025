@@ -11,7 +11,8 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "person", schema = "endeavour_test_area")
-public class Person {
+public class Person implements Cloneable{
+
     @Column(name = "person_id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) //Because this column has an identity sequence on it
@@ -77,12 +78,12 @@ public class Person {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Person person = (Person) o;
-        return getPersonID() == person.getPersonID();
+        return Objects.equals(firstName, person.firstName) && Objects.equals(lastName, person.lastName) && Objects.equals(dob, person.dob);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(getPersonID());
+        return Objects.hash(firstName, lastName, dob);
     }
 
     @Override
@@ -92,6 +93,18 @@ public class Person {
                 ", firstName='" + firstName + '\'' +
                 ", lastName='" + lastName + '\'' +
                 ", dob=" + dob +
+                ", addressList=" + addressList +
                 '}';
+    }
+
+    @Override
+    public Person clone() {
+        try {
+            Person clone = (Person) super.clone();
+            // TODO: copy mutable state here, so the clone can't change the internals of the original
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError();
+        }
     }
 }

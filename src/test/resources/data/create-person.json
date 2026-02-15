@@ -1,0 +1,17 @@
+{
+  "personID": 2138,
+  "firstName": "Godzilla",
+  "lastName": "Titanus",
+  "dob": "1954-06-01",
+  "addressList": [
+    {
+      "addressId": 1392,
+      "line1": "123 Destruction Ln",
+      "line2": "",
+      "city": "Tokyo",
+      "state": "Tokyo",
+      "zipCode": 0,
+      "addressType": "Home"
+    }
+  ]
+}
